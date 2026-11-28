@@ -41,6 +41,7 @@ import { f7, theme } from 'framework7-vue'
 import ChannelGeneralSettings from '@/pages/settings/things/channel/channel-general-settings.vue'
 import ConfigSheet from '@/components/config/config-sheet.vue'
 import OhNavContent from '@/components/navigation/oh-nav-content.vue'
+import { useThingEditStore } from '@/js/stores/useThingEditStore.ts'
 
 export default {
   components: {
@@ -82,13 +83,18 @@ export default {
         })
     },
     save() {
-      let finalChannel = Object.assign({}, this.channel, {
-        configuration: this.config
-      })
-      this.f7route.route.context.finalChannel = finalChannel
+      const store = useThingEditStore()
+      const applied = store.applyChannelConfiguration(this.channel?.uid, this.channel?.id, this.config)
+      const context = this.f7route?.route?.context
+      if (applied) {
+        if (context) delete context.finalChannel
+        store.save(true)
+      } else if (context) {
+        context.finalChannel = Object.assign({}, this.channel, {
+          configuration: this.config
+        })
+      }
       this.f7router.back()
-      // this.$emit('channelAddComplete', finalChannel)
-      // f7.view.main.emit('complete', finalChannel)
     }
   }
 }

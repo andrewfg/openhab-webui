@@ -184,12 +184,17 @@ export default {
             },
             on: {
               pageAfterOut(event, page) {
-                const context = page.route.route.context
-                const finalChannel = context.finalChannel
-                if (finalChannel) {
-                  // replace the channel in-place
-                  const idx = self.thing.channels.findIndex((c) => c.uid === finalChannel.uid)
-                  self.thing.channels[idx] = finalChannel
+                const context = page?.route?.route?.context || page?.route?.context
+                const finalChannel = context?.finalChannel
+                const channels = self.thing?.channels
+                const idx =
+                  finalChannel && channels
+                    ? channels.findIndex(
+                        (c) => (finalChannel.uid && c.uid === finalChannel.uid) || (finalChannel.id && c.id === finalChannel.id)
+                      )
+                    : -1
+                if (idx >= 0) {
+                  channels.splice(idx, 1, finalChannel)
                   self.$emit('channel-updated', true)
                 } else {
                   self.$emit('channel-updated', false)

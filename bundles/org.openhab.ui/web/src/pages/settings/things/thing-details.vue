@@ -590,8 +590,10 @@ export default {
       if (window) {
         window.addEventListener('keydown', this.keyDown)
       }
-      // When coming back from the channel add/edit page with a change, use the data from the store
-      if (event.pageFrom?.name?.indexOf('channel') >= 0) {
+      // When coming back from the channel add/edit page with a change, use the data from the store.
+      // A channel-config save may still be in flight; reloading now would restore the previous value.
+      const fromChannelEdit = event.pageFrom?.name?.indexOf('channel') >= 0
+      if (fromChannelEdit || useThingEditStore().hasPendingSave()) {
         this.currentTab = 'channels'
         if (!this.eventSource) this.startEventSource()
         nextTick(() => {
@@ -982,6 +984,7 @@ export default {
                   this.f7router.back('/settings/things/', { force: true })
                   break
                 case 'updated':
+                  if (useThingEditStore().consumeOwnSaveReload()) break
                   console.log('Thing updated according to SSE, reloading')
                   this.load(true)
                   break
